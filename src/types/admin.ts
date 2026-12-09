@@ -29,7 +29,23 @@ export type PermissionCode =
   | 'cep.approvals.read'
   | 'cep.approvals.decide'
   | 'cep.supportAccess.approve'
-  | 'cep.restricted.salaryClinic';
+  | 'cep.restricted.salaryClinic'
+  | 'cep.settings.read'
+  | 'cep.settings.manage'
+  | 'cep.modules.read'
+  | 'cep.modules.activate'
+  | 'cep.numbering.read'
+  | 'cep.numbering.manage'
+  | 'cep.localization.read'
+  | 'cep.localization.manage'
+  | 'cep.calendar.read'
+  | 'cep.calendar.manage'
+  | 'cep.lookups.read'
+  | 'cep.lookups.manage'
+  | 'cep.jobs.read'
+  | 'cep.jobs.manage'
+  | 'cep.events.read'
+  | 'cep.events.manage';
 
 export type AdminStatus =
   | 'Active'
@@ -81,7 +97,20 @@ export interface AuditEvent {
   userNameEn: string;
   userNameAm: string;
   campus: CampusCode | 'TENANT' | 'OPERATOR';
-  module: 'Administration' | 'Authentication' | 'Operator' | 'Finance' | 'Academics';
+  module:
+    | 'Administration'
+    | 'Authentication'
+    | 'Operator'
+    | 'Finance'
+    | 'Academics'
+    | 'Settings'
+    | 'Modules'
+    | 'Numbering'
+    | 'Localization'
+    | 'Calendar'
+    | 'ReferenceData'
+    | 'Jobs'
+    | 'Integration';
   action: 'create' | 'update' | 'deactivate' | 'sign-in' | 'denied' | 'export' | 'approve';
   entityType: string;
   entityId: string;
@@ -259,7 +288,13 @@ export interface SodRule {
 
 export interface PendingApproval {
   id: string;
-  type: 'PrivilegedRoleAssignment' | 'MfaReset' | 'SodException' | 'SupportAccess';
+  type:
+    | 'PrivilegedRoleAssignment'
+    | 'MfaReset'
+    | 'SodException'
+    | 'SupportAccess'
+    | 'ModuleEnablement'
+    | 'AcademicYearClose';
   titleEn: string;
   titleAm: string;
   requesterName: string;
@@ -271,7 +306,341 @@ export interface PendingApproval {
   targetEntityId: string;
   targetEntityIds?: string[];
   roleNameToAssign?: string;
+  moduleMeta?: {
+    moduleId: ModuleId;
+    campus: CampusCode;
+    targetStatus: 'Active' | 'Inactive' | 'Scheduled';
+    effectiveFrom: {year: number; month: number; day: number};
+  };
+  yearCloseMeta?: {
+    yearId: string;
+    campus: CampusCode;
+  };
   diffs: AuditDiffEntry[];
   decisionComment?: string;
   decidedBy?: string;
 }
+
+// ---------- C7: Settings ----------
+export type SettingGroupId =
+  | 'security'
+  | 'localisation'
+  | 'files'
+  | 'notifications'
+  | 'branding'
+  | 'finance';
+
+export type SettingControlType =
+  | 'number'
+  | 'toggle'
+  | 'select'
+  | 'multiselect'
+  | 'chips'
+  | 'text'
+  | 'color'
+  | 'logo'
+  | 'quietHours'
+  | 'channelsOrder'
+  | 'readonlyLink';
+
+export type SettingValue = string | number | boolean | string[];
+
+export interface SettingVersionEntry {
+  id: string;
+  version: number;
+  scope: 'TENANT' | CampusCode;
+  oldValue: SettingValue;
+  newValue: SettingValue;
+  changedByEn: string;
+  changedByAm: string;
+  changedAtLabel: string;
+  appliesFrom: {year: number; month: number; day: number};
+  status: 'Active' | 'Scheduled' | 'Retired';
+}
+
+export interface SettingOverrideEntry {
+  value: SettingValue;
+  appliesFrom: {year: number; month: number; day: number};
+  version: number;
+}
+
+export interface SettingItem {
+  id: string;
+  key: string;
+  group: SettingGroupId;
+  labelEn: string;
+  labelAm: string;
+  helpEn: string;
+  helpAm: string;
+  control: SettingControlType;
+  sensitive?: boolean;
+  campusOverrideAllowed: boolean;
+  min?: number;
+  max?: number;
+  maxLength?: number;
+  options?: Array<{value: string; labelEn: string; labelAm: string}>;
+  impactNoteEn?: string;
+  impactNoteAm?: string;
+  tenantDefault: SettingValue;
+  tenantAppliesFrom: {year: number; month: number; day: number};
+  tenantVersion: number;
+  campusOverrides: Partial<Record<CampusCode, SettingOverrideEntry>>;
+  scheduledChange?: {
+    scope: 'TENANT' | CampusCode;
+    value: SettingValue;
+    appliesFrom: {year: number; month: number; day: number};
+    version: number;
+  };
+  history: SettingVersionEntry[];
+}
+
+// ---------- C8: Modules ----------
+export type ModuleId =
+  | 'platform'
+  | 'students'
+  | 'finance'
+  | 'hr'
+  | 'learning'
+  | 'portal'
+  | 'inventory'
+  | 'transport';
+
+export type ModuleCellStatus =
+  | 'Active'
+  | 'Scheduled'
+  | 'Inactive'
+  | 'Not in plan'
+  | 'Pending approval';
+
+export interface ModuleCampusState {
+  status: ModuleCellStatus;
+  dateEth?: {year: number; month: number; day: number};
+  version: number;
+}
+
+export interface ModuleRecord {
+  id: ModuleId;
+  nameEn: string;
+  nameAm: string;
+  descEn: string;
+  descAm: string;
+  dependencies: ModuleId[];
+  deactivationImpactEn: string;
+  deactivationImpactAm: string;
+  planNameEn: string;
+  planNameAm: string;
+  lockedAlwaysActive?: boolean;
+  campusStates: Record<CampusCode, ModuleCampusState>;
+}
+
+// ---------- C9: Numbering ----------
+export type NumberingScope = 'Per campus' | 'Whole school';
+export type NumberingReset = 'Academic year' | 'Fiscal year' | 'Never';
+export type NumberingMode = 'Gap-free' | 'Fast';
+
+export interface NumberingCounter {
+  id: string;
+  campus: CampusCode | 'TENANT';
+  periodLabel: string;
+  nextNumber: number;
+  lastIssuedFormatted: string;
+  lastIssuedAt: string;
+  issuedByModule: string;
+}
+
+export interface JumpForwardLog {
+  id: string;
+  campus: CampusCode | 'TENANT';
+  fromNumber: number;
+  toNumber: number;
+  reason: string;
+  byEn: string;
+  byAm: string;
+  atEthDate: {year: number; month: number; day: number};
+}
+
+export interface NumberingSequence {
+  id: string;
+  docTypeEn: string;
+  docTypeAm: string;
+  key: string;
+  pattern: string;
+  yearCalendar: 'Ethiopian' | 'Gregorian';
+  scope: NumberingScope;
+  resets: NumberingReset;
+  mode: NumberingMode;
+  status: 'Active' | 'Inactive';
+  version: number;
+  counters: NumberingCounter[];
+  jumpLogs: JumpForwardLog[];
+  history: Array<{
+    id: string;
+    version: number;
+    oldPattern: string;
+    newPattern: string;
+    changedByEn: string;
+    changedByAm: string;
+    appliesFrom: {year: number; month: number; day: number};
+  }>;
+}
+
+// ---------- C10a: Languages ----------
+export interface LanguagePackMeta {
+  code: 'en' | 'am' | 'om';
+  nameEn: string;
+  nameNative: string;
+  isSource?: boolean;
+  enabled: boolean;
+  isDefault: boolean;
+  overallCoverage: number;
+  missingCount: number;
+  moduleCoverage: Array<{module: string; percent: number; missing: number}>;
+}
+
+export interface TranslationRow {
+  id: string;
+  key: string;
+  module: string;
+  en: string;
+  am: string;
+  om: string;
+  changedRecently: boolean;
+}
+
+// ---------- C10b: Academic Calendar ----------
+export interface AcademicTerm {
+  id: string;
+  nameEn: string;
+  nameAm: string;
+  startEth: {year: number; month: number; day: number};
+  endEth: {year: number; month: number; day: number};
+}
+
+export interface AcademicYearRecord {
+  id: string;
+  campus: CampusCode;
+  nameEn: string;
+  nameAm: string;
+  ethYear: number;
+  startEth: {year: number; month: number; day: number};
+  endEth: {year: number; month: number; day: number};
+  status: 'Planned' | 'Current' | 'Closed';
+  terms: AcademicTerm[];
+  closeChecklist: {
+    resultsPublished: boolean;
+    promotionDone: boolean;
+    feesReconciled: boolean;
+  };
+}
+
+export interface CalendarHoliday {
+  id: string;
+  dateEth: {year: number; month: number; day: number};
+  nameEn: string;
+  nameAm: string;
+  type: 'National' | 'Religious' | 'School';
+  campus: CampusCode | 'ALL';
+}
+
+export interface CalendarEventEntry {
+  id: string;
+  dateEth: {year: number; month: number; day: number};
+  titleEn: string;
+  titleAm: string;
+  category: 'Holiday' | 'Exam' | 'Break' | 'School';
+  campus: CampusCode | 'ALL';
+}
+
+// ---------- C10c: Reference Data ----------
+export interface LookupValueItem {
+  id: string;
+  code: string;
+  labelEn: string;
+  labelAm: string;
+  sortOrder: number;
+  active: boolean;
+  validFrom: {year: number; month: number; day: number};
+  validTo?: {year: number; month: number; day: number};
+  usedByCount: number;
+  deactivatedReason?: string;
+}
+
+export interface LookupListType {
+  id: string;
+  module: 'Students' | 'Finance' | 'HR' | 'Common';
+  nameEn: string;
+  nameAm: string;
+  isSystem: boolean;
+  values: LookupValueItem[];
+}
+
+// ---------- C11a: Background Jobs ----------
+export interface JobRunErrorItem {
+  id: string;
+  recordRef: string;
+  message: string;
+}
+
+export interface JobRunRecord {
+  id: string;
+  startedLabel: string;
+  durationLabel: string;
+  status: 'Active' | 'Failed' | 'Pending';
+  processedCount: number;
+  failedCount: number;
+  triggeredBy: 'Schedule' | 'Manual' | 'Event';
+  campus: CampusCode | 'TENANT';
+  errors: JobRunErrorItem[];
+}
+
+export interface BackgroundJobRecord {
+  id: string;
+  nameEn: string;
+  nameAm: string;
+  descEn: string;
+  descAm: string;
+  ownerModule: string;
+  schedulePreset: 'Every 5 minutes' | 'Every hour' | 'Every day' | 'Every Monday' | 'Monthly 1st';
+  scheduleTime: string;
+  scheduleWordsEn: string;
+  scheduleWordsAm: string;
+  cronExpression: string;
+  enabledCampuses: CampusCode[];
+  lastRunStatus: 'Healthy' | 'Failed' | 'Active';
+  lastRunDuration: string;
+  lastRunAgoEn: string;
+  lastRunAgoAm: string;
+  nextRunEn: string;
+  nextRunAm: string;
+  consecutiveFailures: number;
+  parameters: Record<string, string>;
+  runs: JobRunRecord[];
+}
+
+// ---------- C11b: Integration Monitor ----------
+export type ConsumerDeliveryStatus = 'Delivered' | 'Retrying' | 'Dead letter';
+
+export interface EventConsumerState {
+  consumerName: string;
+  status: ConsumerDeliveryStatus;
+  attempt: number;
+  maxAttempts: number;
+  nextRetryIn?: string;
+  errorMessage?: string;
+}
+
+export interface IntegrationEventRecord {
+  id: string;
+  timeLabel: string;
+  ethDate: {year: number; month: number; day: number};
+  eventType: string;
+  publisherModule: string;
+  campus: CampusCode;
+  correlationId: string;
+  consumers: EventConsumerState[];
+  payloadPreview: Record<string, string | number | boolean>;
+  attemptsLog: Array<{attempt: number; timestamp: string; outcome: string; detail: string}>;
+  resolved?: boolean;
+  resolvedReason?: string;
+}
+

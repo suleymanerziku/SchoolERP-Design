@@ -22,6 +22,16 @@ import {RoleDetailView} from './views/admin/RoleDetailView';
 import {AuditViewerView} from './views/admin/AuditViewerView';
 import {AuthFlowsView} from './views/admin/AuthFlowsView';
 import {MyProfileView} from './views/admin/MyProfileView';
+import {SettingsView} from './views/admin/SettingsView';
+import {ModulesView} from './views/admin/ModulesView';
+import {NumberingView} from './views/admin/NumberingView';
+import {NumberingDetailView} from './views/admin/NumberingDetailView';
+import {LanguagesView} from './views/admin/LanguagesView';
+import {CalendarView} from './views/admin/CalendarView';
+import {ReferenceDataView} from './views/admin/ReferenceDataView';
+import {JobsView} from './views/admin/JobsView';
+import {JobDetailView} from './views/admin/JobDetailView';
+import {IntegrationMonitorView} from './views/admin/IntegrationMonitorView';
 import {
   BRAND_PRESETS,
   BrandPresetId,
@@ -38,6 +48,8 @@ const PrototypeAppContent: React.FC = () => {
     setApprovals,
     setUsers,
     setRoles,
+    setModules,
+    setAcademicYears,
     logAuditEvent,
     activeRole,
   } = useAdminState();
@@ -52,6 +64,8 @@ const PrototypeAppContent: React.FC = () => {
   const [selectedCampusId, setSelectedCampusId] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
+  const [selectedNumberingId, setSelectedNumberingId] = useState<string | null>(null);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 
   // Shared Approval Review Drawer
   const [reviewApproval, setReviewApproval] = useState<PendingApproval | null>(null);
@@ -85,6 +99,8 @@ const PrototypeAppContent: React.FC = () => {
     setSelectedCampusId(null);
     setSelectedUserId(null);
     setSelectedRoleId(null);
+    setSelectedNumberingId(null);
+    setSelectedJobId(null);
   };
 
   const handleApprovalDecision = (
@@ -137,7 +153,53 @@ const PrototypeAppContent: React.FC = () => {
           ),
         );
       }
+      if (target.type === 'ModuleEnablement' && target.moduleMeta) {
+        const {moduleId, campus, targetStatus, effectiveFrom} = target.moduleMeta;
+        setModules((prev) =>
+          prev.map((m) =>
+            m.id === moduleId
+              ? {
+                  ...m,
+                  campusStates: {
+                    ...m.campusStates,
+                    [campus]: {
+                      status: targetStatus,
+                      dateEth: targetStatus === 'Inactive' ? undefined : effectiveFrom,
+                      version: m.campusStates[campus].version + 1,
+                    },
+                  },
+                }
+              : m,
+          ),
+        );
+      }
+      if (target.type === 'AcademicYearClose' && target.yearCloseMeta) {
+        setAcademicYears((prev) =>
+          prev.map((y) =>
+            y.id === target.yearCloseMeta!.yearId ? {...y, status: 'Closed'} : y,
+          ),
+        );
+      }
+    } else if (decision === 'Rejected' && target?.type === 'ModuleEnablement' && target.moduleMeta) {
+      const {moduleId, campus, targetStatus} = target.moduleMeta;
+      setModules((prev) =>
+        prev.map((m) =>
+          m.id === moduleId
+            ? {
+                ...m,
+                campusStates: {
+                  ...m.campusStates,
+                  [campus]: {
+                    ...m.campusStates[campus],
+                    status: targetStatus === 'Inactive' ? 'Active' : 'Inactive',
+                  },
+                },
+              }
+            : m,
+        ),
+      );
     }
+
     logAuditEvent({
       module: 'Administration',
       action: 'approve',
@@ -239,6 +301,35 @@ const PrototypeAppContent: React.FC = () => {
             onReviewApproval={setReviewApproval}
           />
         ))}
+
+      {tenantRoute === 'adminSettings' && <SettingsView />}
+      {tenantRoute === 'adminModules' && (
+        <ModulesView onReviewApproval={setReviewApproval} />
+      )}
+      {tenantRoute === 'adminNumbering' &&
+        (selectedNumberingId ? (
+          <NumberingDetailView
+            seqId={selectedNumberingId}
+            onBack={() => setSelectedNumberingId(null)}
+          />
+        ) : (
+          <NumberingView onOpenDetail={setSelectedNumberingId} />
+        ))}
+      {tenantRoute === 'adminLanguages' && <LanguagesView />}
+      {tenantRoute === 'adminCalendar' && (
+        <CalendarView onReviewApproval={setReviewApproval} />
+      )}
+      {tenantRoute === 'adminReferenceData' && <ReferenceDataView />}
+      {tenantRoute === 'adminJobs' &&
+        (selectedJobId ? (
+          <JobDetailView
+            jobId={selectedJobId}
+            onBack={() => setSelectedJobId(null)}
+          />
+        ) : (
+          <JobsView onOpenDetail={setSelectedJobId} />
+        ))}
+      {tenantRoute === 'adminIntegration' && <IntegrationMonitorView />}
 
       {tenantRoute === 'adminAudit' && <AuditViewerView />}
       {tenantRoute === 'adminAuthFlows' && <AuthFlowsView />}

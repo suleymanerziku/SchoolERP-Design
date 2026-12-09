@@ -1,16 +1,27 @@
 import React, {createContext, useContext, useMemo, useState} from 'react';
 import {
+  AcademicYearRecord,
   AuditDiffEntry,
   AuditEvent,
+  BackgroundJobRecord,
+  CalendarEventEntry,
+  CalendarHoliday,
   CampusCode,
   CampusRecord,
   CampusScope,
   DemoRole,
+  IntegrationEventRecord,
+  LanguagePackMeta,
+  LookupListType,
+  ModuleRecord,
+  NumberingSequence,
   PendingApproval,
   PermissionCode,
   RoleRecord,
+  SettingItem,
   SodRule,
   TenantRecord,
+  TranslationRow,
   UserRecord,
   UserSession,
 } from '../types/admin';
@@ -25,6 +36,19 @@ import {
   INITIAL_TENANTS,
   INITIAL_USERS,
 } from '../mock/adminData';
+import {
+  INITIAL_ACADEMIC_YEARS,
+  INITIAL_CALENDAR_EVENTS,
+  INITIAL_HOLIDAYS,
+  INITIAL_INTEGRATION_EVENTS,
+  INITIAL_JOBS,
+  INITIAL_LANGUAGES,
+  INITIAL_LOOKUPS,
+  INITIAL_MODULES,
+  INITIAL_NUMBERING,
+  INITIAL_SETTINGS,
+  INITIAL_TRANSLATIONS,
+} from '../mock/milestone2Data';
 
 interface AdminStateContextValue {
   activeRole: DemoRole;
@@ -65,6 +89,30 @@ interface AdminStateContextValue {
   setSessions: React.Dispatch<React.SetStateAction<UserSession[]>>;
   auditChainBroken: boolean;
   setAuditChainBroken: React.Dispatch<React.SetStateAction<boolean>>;
+
+  // Milestone 2 states
+  settings: SettingItem[];
+  setSettings: React.Dispatch<React.SetStateAction<SettingItem[]>>;
+  modules: ModuleRecord[];
+  setModules: React.Dispatch<React.SetStateAction<ModuleRecord[]>>;
+  numbering: NumberingSequence[];
+  setNumbering: React.Dispatch<React.SetStateAction<NumberingSequence[]>>;
+  languages: LanguagePackMeta[];
+  setLanguages: React.Dispatch<React.SetStateAction<LanguagePackMeta[]>>;
+  translations: TranslationRow[];
+  setTranslations: React.Dispatch<React.SetStateAction<TranslationRow[]>>;
+  academicYears: AcademicYearRecord[];
+  setAcademicYears: React.Dispatch<React.SetStateAction<AcademicYearRecord[]>>;
+  holidays: CalendarHoliday[];
+  setHolidays: React.Dispatch<React.SetStateAction<CalendarHoliday[]>>;
+  calendarEvents: CalendarEventEntry[];
+  setCalendarEvents: React.Dispatch<React.SetStateAction<CalendarEventEntry[]>>;
+  lookups: LookupListType[];
+  setLookups: React.Dispatch<React.SetStateAction<LookupListType[]>>;
+  jobs: BackgroundJobRecord[];
+  setJobs: React.Dispatch<React.SetStateAction<BackgroundJobRecord[]>>;
+  integrationEvents: IntegrationEventRecord[];
+  setIntegrationEvents: React.Dispatch<React.SetStateAction<IntegrationEventRecord[]>>;
 }
 
 const AdminStateContext = createContext<AdminStateContextValue | null>(null);
@@ -83,6 +131,21 @@ export const AdminStateProvider: React.FC<{children: React.ReactNode}> = ({child
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>(INITIAL_AUDIT_EVENTS);
   const [sessions, setSessions] = useState<UserSession[]>(INITIAL_SESSIONS);
   const [auditChainBroken, setAuditChainBroken] = useState(false);
+
+  // Milestone 2 states
+  const [settings, setSettings] = useState<SettingItem[]>(INITIAL_SETTINGS);
+  const [modules, setModules] = useState<ModuleRecord[]>(INITIAL_MODULES);
+  const [numbering, setNumbering] = useState<NumberingSequence[]>(INITIAL_NUMBERING);
+  const [languages, setLanguages] = useState<LanguagePackMeta[]>(INITIAL_LANGUAGES);
+  const [translations, setTranslations] = useState<TranslationRow[]>(INITIAL_TRANSLATIONS);
+  const [academicYears, setAcademicYears] = useState<AcademicYearRecord[]>(INITIAL_ACADEMIC_YEARS);
+  const [holidays, setHolidays] = useState<CalendarHoliday[]>(INITIAL_HOLIDAYS);
+  const [calendarEvents, setCalendarEvents] = useState<CalendarEventEntry[]>(INITIAL_CALENDAR_EVENTS);
+  const [lookups, setLookups] = useState<LookupListType[]>(INITIAL_LOOKUPS);
+  const [jobs, setJobs] = useState<BackgroundJobRecord[]>(INITIAL_JOBS);
+  const [integrationEvents, setIntegrationEvents] = useState<IntegrationEventRecord[]>(
+    INITIAL_INTEGRATION_EVENTS,
+  );
 
   const roleMeta = DEMO_ROLE_META[activeRole];
   const allowedCampuses = roleMeta.campuses;
@@ -158,6 +221,28 @@ export const AdminStateProvider: React.FC<{children: React.ReactNode}> = ({child
       setSessions,
       auditChainBroken,
       setAuditChainBroken,
+      settings,
+      setSettings,
+      modules,
+      setModules,
+      numbering,
+      setNumbering,
+      languages,
+      setLanguages,
+      translations,
+      setTranslations,
+      academicYears,
+      setAcademicYears,
+      holidays,
+      setHolidays,
+      calendarEvents,
+      setCalendarEvents,
+      lookups,
+      setLookups,
+      jobs,
+      setJobs,
+      integrationEvents,
+      setIntegrationEvents,
     }),
     [
       activeRole,
@@ -174,6 +259,17 @@ export const AdminStateProvider: React.FC<{children: React.ReactNode}> = ({child
       auditEvents,
       sessions,
       auditChainBroken,
+      settings,
+      modules,
+      numbering,
+      languages,
+      translations,
+      academicYears,
+      holidays,
+      calendarEvents,
+      lookups,
+      jobs,
+      integrationEvents,
     ],
   );
 

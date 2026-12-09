@@ -5,3 +5,4 @@ export * from './ApprovalWorkflow';
 export * from './AdminListShell';
 export * from './AdminDetailShell';
 export * from './AdminFormDrawer';
+export * from './ScopeVersionBadges';

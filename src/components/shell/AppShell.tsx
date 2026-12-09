@@ -1,15 +1,23 @@
 import React, {useMemo, useState} from 'react';
 import {
+  Activity,
   Bell,
   Building2,
+  CalendarDays,
   ChevronDown,
+  Clock,
   Component,
   FileSearch,
+  Hash,
   KeyRound,
+  Languages,
+  ListChecks,
   LogOut,
   Menu,
   Palette,
+  Puzzle,
   RefreshCw,
+  Settings,
   ShieldCheck,
   User,
   UserCheck,
@@ -35,6 +43,14 @@ export type TenantRouteId =
   | 'adminCampuses'
   | 'adminUsers'
   | 'adminRoles'
+  | 'adminSettings'
+  | 'adminModules'
+  | 'adminNumbering'
+  | 'adminLanguages'
+  | 'adminCalendar'
+  | 'adminReferenceData'
+  | 'adminJobs'
+  | 'adminIntegration'
   | 'adminAudit'
   | 'adminAuthFlows'
   | 'adminProfile'
@@ -70,6 +86,62 @@ const TENANT_NAV_ITEMS: TenantNavItem[] = [
     groupKey: 'cep.nav.administration',
     requiredPerm: 'cep.roles.read',
     icon: <ShieldCheck className="h-4 w-4" />,
+  },
+  {
+    id: 'adminSettings',
+    labelKey: 'cep.nav.settings',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.settings.read',
+    icon: <Settings className="h-4 w-4" />,
+  },
+  {
+    id: 'adminModules',
+    labelKey: 'cep.nav.modules',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.modules.read',
+    icon: <Puzzle className="h-4 w-4" />,
+  },
+  {
+    id: 'adminNumbering',
+    labelKey: 'cep.nav.numbering',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.numbering.read',
+    icon: <Hash className="h-4 w-4" />,
+  },
+  {
+    id: 'adminLanguages',
+    labelKey: 'cep.nav.languages',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.localization.read',
+    icon: <Languages className="h-4 w-4" />,
+  },
+  {
+    id: 'adminCalendar',
+    labelKey: 'cep.nav.calendar',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.calendar.read',
+    icon: <CalendarDays className="h-4 w-4" />,
+  },
+  {
+    id: 'adminReferenceData',
+    labelKey: 'cep.nav.referenceData',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.lookups.read',
+    icon: <ListChecks className="h-4 w-4" />,
+  },
+  {
+    id: 'adminJobs',
+    labelKey: 'cep.nav.jobs',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.jobs.read',
+    icon: <Clock className="h-4 w-4" />,
+  },
+  {
+    id: 'adminIntegration',
+    labelKey: 'cep.nav.integrationMonitor',
+    groupKey: 'cep.nav.administration',
+    requiredPerm: 'cep.events.read',
+    icon: <Activity className="h-4 w-4" />,
   },
   {
     id: 'adminAudit',
