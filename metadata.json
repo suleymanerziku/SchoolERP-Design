@@ -1,0 +1,8 @@
+{
+  "name": "Platform EthioSchool ERP",
+  "description": "School Management ERP UI prototype for Ethiopian private and public school networks, supporting English and Amharic, Ethiopian calendar, and offline-first workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
